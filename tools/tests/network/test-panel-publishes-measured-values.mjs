@@ -80,6 +80,10 @@ static bool batteryStateSupportsMeasurement() { return g_test_battery; }
 static bool batteryStateHasDisplayPercent() { return true; }
 static int readBatterySocPercent() { return 57; }
 static void buildDeviceId(char* out, size_t size) { snprintf(out, size, "aabbccddeeff"); }
+// This fork's runtime diagnostics (battery voltage, Wi-Fi signal, memory,
+// chip temperature) are measured values with their own test; here they
+// publish nothing.
+static void publish_runtime_diagnostics(bool) {}
 static char* dtostrf(double value, int, unsigned precision, char* out) {
   sprintf(out, "%.*f", static_cast<int>(precision), value);
   return out;
@@ -99,7 +103,13 @@ int main() {
   // No fixed topic under {base}/sensor/ but the battery level.
   for (size_t k = 0; k < static_cast<size_t>(TopicKey::COUNT); ++k) {
     const std::string topic = mqttTopics.topic(static_cast<TopicKey>(k));
-    if (topic.rfind("panel/sensor/", 0) == 0 && topic != "panel/sensor/soc_pct") {
+    // This fork also publishes its measured diagnostics there.
+    static const char* const kForkMeasured[] = {
+        "panel/sensor/battery_voltage", "panel/sensor/wifi_rssi", "panel/sensor/free_internal_kib",
+        "panel/sensor/free_psram_kib", "panel/sensor/chip_temperature"};
+    bool fork_measured = false;
+    for (const char* measured : kForkMeasured) fork_measured = fork_measured || topic == measured;
+    if (topic.rfind("panel/sensor/", 0) == 0 && topic != "panel/sensor/soc_pct" && !fork_measured) {
       return fail("Fixed sensor topic without a measurement behind it: " + topic);
     }
   }
