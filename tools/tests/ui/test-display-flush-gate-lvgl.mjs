@@ -45,7 +45,7 @@ const ppa = read('src/devices/common/p4_dsi_ui_ppa.cpp');
 assert.ok(/Result Client::rotate\([^)]*\)\s*\{\s*const Result started = rotateBegin\([^;]*\);\s*if \(started != Result::Drawn\) return started;\s*return rotateFinish\(presenter\);/.test(ppa),
   'every board keeps the synchronous rotation');
 const begin = fn(ppa, 'Client::rotateBegin');
-assert.match(begin, /if \(pending_\.active\) rotateFinish\(presenter\);\s*return submit\(presenter\.activeFramebuffer\(\),/);
+assert.match(begin, /if \(pending_\.active\) rotateFinish\(presenter\);\s*(?:\/\/[^\n]*\n\s*)*return submit\(presenter\.uiFramebuffer\(\),/);
 const submit = fn(ppa, 'Client::submit');
 assert.ok(submit.includes('dma2d_arbiter::lock(25)') &&
   !submit.includes('dma2d_arbiter::unlock();\n  pending_') && submit.includes('pending_.active = true;'));

@@ -95,7 +95,9 @@ class Presenter {
   // drawn into the shown one as before.
   bool beginHiddenUi();
   bool showHiddenUi();
-  bool hiddenUi() const { return hidden_ui_; }
+  // Also true while the tear-free UI path (setUiFlip) writes the hidden
+  // framebuffer: no write then needs to wait for the panel's read-out.
+  bool hiddenUi() const { return hidden_ui_ || uiFlipUsable(); }
 
   // A page that comes in (p4_dsi_page_slide.h): the UI draws it into the
   // hidden framebuffer while the panel moves both. The first `strip` pixels
@@ -162,6 +164,22 @@ class Presenter {
 
   void end();
 
+  // Optional tear-free UI path, off unless a device enables it (Waveshare
+  // 7B). While the camera path is idle, LVGL bands go into the hidden
+  // framebuffer and commitUi() shows the finished frame at the next panel
+  // refresh, so the scanned picture never mixes two frames. The hidden
+  // framebuffer is then brought up to date with the changed rectangles only.
+  // During a camera preview the existing mirror path above applies.
+  void setUiFlip(bool enabled);
+  // Framebuffer for the next UI write: the hidden one, synchronized with the
+  // shown one, while the flip path is usable; otherwise the active one.
+  uint16_t* uiFramebuffer();
+  // After the last write of an LVGL refresh: shows the hidden framebuffer.
+  void commitUi();
+  // Something wrote the shown framebuffer directly (a fill or clear); the
+  // hidden one is copied in full before the next UI write.
+  void invalidateUiBack() { ui_back_valid_ = false; }
+
  private:
   // Copies one framebuffer's worth beside the UI. `to` is not read or written
   // by anyone else until settleCopy().
@@ -173,6 +191,19 @@ class Presenter {
   // covers_panel: the frame about to be presented fills the whole panel, so
   // the inactive framebuffer needs no copy of the active one first.
   bool begin(bool covers_panel);
+  struct Rect {
+    int32_t x1, y1, x2, y2;
+  };
+  static constexpr uint8_t kMaxUiRects = 8;
+
+  bool uiFlipUsable() const {
+    return ui_flip_ && ready_ && !double_buffer_active_ && !full_frames_;
+  }
+  static void addRect(Rect* rects, uint8_t* count, int32_t x, int32_t y,
+                      int32_t w, int32_t h);
+  bool copyRect(uint16_t* to, const uint16_t* from, const Rect& rect) const;
+  bool copyFullFrame(uint16_t* to, uint16_t* from) const;
+  void finishUiSwap();
   bool syncUiToInactive();
   bool faultCooldownActive();
   void noteFault(const PpaRuntime& runtime);
@@ -236,6 +267,18 @@ class Presenter {
   // The copy under way (startCopy()).
   uint16_t* copy_to_ = nullptr;
   const uint16_t* copy_from_ = nullptr;
+  bool ui_flip_ = false;
+  // The hidden framebuffer equals the shown one outside ui_frame_rects_.
+  bool ui_back_valid_ = false;
+  // commitUi() swapped; the panel may still scan the old (now hidden)
+  // framebuffer until the next refresh, and ui_sync_rects_ still have to be
+  // copied into it.
+  bool ui_swap_pending_ = false;
+  uint32_t ui_timeout_log_ms_ = 0;
+  Rect ui_frame_rects_[kMaxUiRects] = {};
+  uint8_t ui_frame_count_ = 0;
+  Rect ui_sync_rects_[kMaxUiRects] = {};
+  uint8_t ui_sync_count_ = 0;
 };
 
 // The board's one presenter: prepare() for a stream that was started.
