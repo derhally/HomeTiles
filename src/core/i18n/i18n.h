@@ -1121,6 +1121,12 @@ struct Strings {
   const char* settings_night_end;
   const char* settings_night_touch;
   const char* settings_night_after;
+  // Settings > Audio (panels with a speaker): the category, its two groups
+  // and their rows (no colon), the category line while the microphone is off.
+  const char* audio_label;
+  const char* settings_speaker;
+  const char* settings_mic_sensitivity;
+  const char* settings_mic_off;
 };
 
 // Locale-specific display rules and short runtime strings shared by

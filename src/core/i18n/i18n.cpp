@@ -887,6 +887,10 @@ static const Strings kStringsDe = {
     "Ende",
     "Bei Berührung",
     "Dunkel nach",
+    "Audio",
+    "Lautsprecher",
+    "Empfindlichkeit",
+    "Mikrofon aus",
 };
 
 static const Strings kStringsEn = {
@@ -1769,6 +1773,10 @@ static const Strings kStringsEn = {
     "End",
     "On touch",
     "Dark after",
+    "Audio",
+    "Speaker",
+    "Sensitivity",
+    "Microphone off",
 };
 
 static const Strings kStringsFr = {
@@ -2651,6 +2659,10 @@ static const Strings kStringsFr = {
     "Fin",
     "Au toucher",
     "Sombre après",
+    "Audio",
+    "Haut-parleur",
+    "Sensibilité",
+    "Microphone coupé",
 };
 
 static const LocaleProfile kLocaleDe = {
@@ -3954,6 +3966,10 @@ static const Strings kStringsPl = {
     "Koniec",
     "Po dotknięciu",
     "Ciemno po",
+    "Dźwięk",
+    "Głośnik",
+    "Czułość",
+    "Mikrofon wyłączony",
 };
 
 static const Strings kStringsCs = {
@@ -4806,6 +4822,10 @@ static const Strings kStringsCs = {
     "Konec",
     "Při dotyku",
     "Ztlumit po",
+    "Zvuk",
+    "Reproduktor",
+    "Citlivost",
+    "Mikrofon vypnut",
 };
 
 static const Strings kStringsEs = {
@@ -5658,6 +5678,10 @@ static const Strings kStringsEs = {
     "Fin",
     "Al tocar",
     "Oscuro tras",
+    "Audio",
+    "Altavoz",
+    "Sensibilidad",
+    "Micrófono apagado",
 };
 
 static const Strings kStringsSk = {
@@ -6510,6 +6534,10 @@ static const Strings kStringsSk = {
     "Koniec",
     "Pri dotyku",
     "Stlmiť po",
+    "Zvuk",
+    "Reproduktor",
+    "Citlivosť",
+    "Mikrofón vypnutý",
 };
 
 static const Strings kStringsRu = {
