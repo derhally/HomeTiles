@@ -869,6 +869,10 @@ static const Strings kStringsDe = {
     "Timer-Lautstärke:",
     "Erweitert",
     "Popup schließen",
+    "Audio",
+    "Lautsprecher",
+    "Empfindlichkeit",
+    "Mikrofon aus",
 };
 
 static const Strings kStringsEn = {
@@ -1733,6 +1737,10 @@ static const Strings kStringsEn = {
     "Timer volume:",
     "Advanced",
     "Close popup",
+    "Audio",
+    "Speaker",
+    "Sensitivity",
+    "Microphone off",
 };
 
 static const Strings kStringsFr = {
@@ -2597,6 +2605,10 @@ static const Strings kStringsFr = {
     "Volume du minuteur :",
     "Avancé",
     "Fermer le popup",
+    "Audio",
+    "Haut-parleur",
+    "Sensibilité",
+    "Microphone coupé",
 };
 
 static const LocaleProfile kLocaleDe = {
@@ -3879,6 +3891,10 @@ static const Strings kStringsPl = {
     "Głośność minutnika:",
     "Zaawansowane",
     "Zamknij popup",
+    "Dźwięk",
+    "Głośnik",
+    "Czułość",
+    "Mikrofon wyłączony",
 };
 
 static const Strings kStringsCs = {
@@ -4713,6 +4729,10 @@ static const Strings kStringsCs = {
     "Hlasitost časovače:",
     "Pokročilé",
     "Zavřít popup",
+    "Zvuk",
+    "Reproduktor",
+    "Citlivost",
+    "Mikrofon vypnut",
 };
 
 static const Strings kStringsEs = {
@@ -5547,6 +5567,10 @@ static const Strings kStringsEs = {
     "Volumen del temporizador:",
     "Avanzado",
     "Cerrar popup",
+    "Audio",
+    "Altavoz",
+    "Sensibilidad",
+    "Micrófono apagado",
 };
 
 static const Strings kStringsSk = {
@@ -6381,6 +6405,10 @@ static const Strings kStringsSk = {
     "Hlasitosť časovača:",
     "Rozšírené",
     "Zavrieť popup",
+    "Zvuk",
+    "Reproduktor",
+    "Citlivosť",
+    "Mikrofón vypnutý",
 };
 
 static const Strings kStringsRu = {
