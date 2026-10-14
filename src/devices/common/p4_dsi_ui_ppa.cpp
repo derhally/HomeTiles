@@ -158,7 +158,9 @@ Result Client::rotateBegin(p4_dsi_camera_presenter::Presenter& presenter,
                            const uint16_t* data, uint8_t rotation, bool upright) {
   // One rotation at a time: a started one is completed first.
   if (pending_.active) rotateFinish(presenter);
-  return submit(presenter.activeFramebuffer(), panel_width, panel_height, x, y, w, h, data, rotation, upright);
+  // The UI's framebuffer: the hidden one on a board with the tear-free UI
+  // (Presenter::setUiFlip), else the shown one.
+  return submit(presenter.uiFramebuffer(), panel_width, panel_height, x, y, w, h, data, rotation, upright);
 }
 
 Result Client::rotateBeginInto(uint16_t* framebuffer,
