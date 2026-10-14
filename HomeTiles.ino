@@ -48,6 +48,7 @@
 #include "src/ui/status/head_stack.h"
 #include "src/ui/status/message_settings.h"
 #include "src/ui/timers/timer_ui.h"
+#include "src/ui/assist/assist_overlay.h"
 #include "src/ui/startup/boot_splash.h"
 #include "src/ui/tabs/tiles/tab_tiles_unified.h"
 #include "src/ui/screensaver/image_screensaver.h"
@@ -1456,6 +1457,11 @@ void loop() {
       command_channel::service();
       // Drops the camera pictures while the display sleeps.
       camera_picture::service();
+      // A wake word or Assist start wakes the display for the Assist screen.
+      if (assist_overlay::serviceSleep()) {
+        was_asleep = false;
+        return;
+      }
       // A finished voice timer wakes the display for its alert card.
       if (timer_ui::serviceSleep()) {
         was_asleep = false;
@@ -1645,6 +1651,7 @@ void loop() {
     viewNavigationService();
     local_camera::service();
     speaker::service();
+    assist_overlay::service();
     timer_ui::service();
     head_stack::service();
     message_settings::service();
