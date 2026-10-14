@@ -39,6 +39,7 @@
 #include "src/ui/shared/ui_theme.h"
 #include "src/ui/shared/theme_schedule.h"
 #include "src/audio/speaker.h"
+#include "src/ui/assist/assist_overlay.h"
 
 // The Settings tab: what its pages show and do (settings_model.h, drawn by
 // settings_screen.cpp) on the real configuration, and the sketch's calls into
@@ -497,6 +498,33 @@ void page_slide_selected(bool on) {
   configManager.savePageSlide(on);
   Serial.printf("[Slide] Pages %s\n", on ? "go with the finger" : "change at once");
 }
+
+uint8_t assist_style_count() { return speaker::kAssistScreenStyleCount; }
+
+const char* assist_style_name(uint8_t index) {
+  const i18n::Strings& s = tr();
+  switch (static_cast<speaker::AssistScreenStyle>(index)) {
+    case speaker::AssistScreenStyle::Atom:
+      return s.assist_style_atom;
+    case speaker::AssistScreenStyle::Reactor:
+      return s.assist_style_reactor;
+    case speaker::AssistScreenStyle::DotHalo:
+      return s.assist_style_dot_halo;
+    case speaker::AssistScreenStyle::VoicePills:
+      return s.assist_style_voice_pills;
+  }
+  return "";
+}
+
+uint8_t assist_style() { return static_cast<uint8_t>(speaker::assistScreenStyle()); }
+
+void assist_style_selected(uint8_t index) {
+  if (index < speaker::kAssistScreenStyleCount) {
+    speaker::setAssistScreenStyle(static_cast<speaker::AssistScreenStyle>(index));
+  }
+}
+
+void assist_preview() { assist_overlay::preview(); }
 
 }  // namespace settings_model
 
