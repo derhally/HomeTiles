@@ -838,6 +838,10 @@ static const Strings kStringsDe = {
     "Weitere Knöpfe",
     "Knopf",
     "Kein Knopf",
+    "Audio",
+    "Lautsprecher",
+    "Empfindlichkeit",
+    "Mikrofon aus",
 };
 
 static const Strings kStringsEn = {
@@ -1671,6 +1675,10 @@ static const Strings kStringsEn = {
     "More buttons",
     "Button",
     "No button",
+    "Audio",
+    "Speaker",
+    "Sensitivity",
+    "Microphone off",
 };
 
 static const Strings kStringsFr = {
@@ -2504,6 +2512,10 @@ static const Strings kStringsFr = {
     "Plus de boutons",
     "Bouton",
     "Aucun bouton",
+    "Audio",
+    "Haut-parleur",
+    "Sensibilité",
+    "Microphone coupé",
 };
 
 static const LocaleProfile kLocaleDe = {
@@ -3755,6 +3767,10 @@ static const Strings kStringsPl = {
     "Więcej przycisków",
     "Przycisk",
     "Bez przycisku",
+    "Dźwięk",
+    "Głośnik",
+    "Czułość",
+    "Mikrofon wyłączony",
 };
 
 static const Strings kStringsCs = {
@@ -4558,6 +4574,10 @@ static const Strings kStringsCs = {
     "Další tlačítka",
     "Tlačítko",
     "Bez tlačítka",
+    "Zvuk",
+    "Reproduktor",
+    "Citlivost",
+    "Mikrofon vypnut",
 };
 
 static const Strings kStringsEs = {
@@ -5361,6 +5381,10 @@ static const Strings kStringsEs = {
     "Más botones",
     "Botón",
     "Sin botón",
+    "Audio",
+    "Altavoz",
+    "Sensibilidad",
+    "Micrófono apagado",
 };
 
 static const Strings kStringsSk = {
@@ -6164,6 +6188,10 @@ static const Strings kStringsSk = {
     "Ďalšie tlačidlá",
     "Tlačidlo",
     "Bez tlačidla",
+    "Zvuk",
+    "Reproduktor",
+    "Citlivosť",
+    "Mikrofón vypnutý",
 };
 
 static const Strings kStringsRu = {
