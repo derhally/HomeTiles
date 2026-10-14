@@ -182,6 +182,8 @@ namespace p4_dsi_camera_presenter {
 uint16_t* Presenter::activeFramebuffer() const {
   return framebuffer_ready ? framebuffer.data() : nullptr;
 }
+// The tear-free UI's target (fork): the shown framebuffer without it.
+uint16_t* Presenter::uiFramebuffer() { return activeFramebuffer(); }
 bool Presenter::noteUiWrite(int32_t x, int32_t y, int32_t w, int32_t h, bool ppa) {
   assert(x >= 0 && y >= 0 && x + w <= 800 && y + h <= 1280);
   // The V2 CPU path reports its framebuffer write too (no cache invalidate).
