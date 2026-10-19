@@ -30,6 +30,9 @@
     }
     if (activeSettingsPage === 'io') window.setTimeout(initHardwareIo, 0);
     if (activeSettingsPage === 'notifications') window.setTimeout(initNotifications, 0);
+    if (activeSettingsPage === 'diagnostics' && typeof loadAssistTiming === 'function' && !assistTimingLoaded) {
+      window.setTimeout(loadAssistTiming, 0);
+    }
   }
 
   function showSettingsPage(page) {
