@@ -49,6 +49,7 @@ nav:
       - On the panel: device-ui.md
       - Screensaver: screensaver.md
       - In Home Assistant: home-assistant.md
+      - Assist screens: assist-screens.md
       - Local hardware I/O: hardware-io.md
   - Help:
       - Firmware updates: updating.md
