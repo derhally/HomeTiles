@@ -83,7 +83,7 @@ Say to the display:
 
 ## Timers
 
-Timers keep working and show on the display that started them. A timer cannot carry a command to run when it ends ("in ten minutes, turn off the lights"): that command would run through Home Assistant's own command handling and its exposure list.
+Timers keep working and show on the display that started them. A display can only see, pause, change or cancel its own timers, not those of another room. A timer cannot carry a command to run when it ends ("in ten minutes, turn off the lights"): that command would run through Home Assistant's own command handling and its exposure list.
 
 ## What Is and Is Not Protected { data-toc-label="Limits" }
 
