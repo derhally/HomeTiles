@@ -80,7 +80,7 @@ Say to the display:
 
 ## Timers
 
-Timers keep working and show on the display that started them. A timer cannot carry a command to run when it ends ("in ten minutes, turn off the lights"): that command would run through Home Assistant's own command handling and its exposure list.
+Timers keep working and show on the display that started them. A display can only see, pause, change or cancel its own timers, not those of another room. A timer cannot carry a command to run when it ends ("in ten minutes, turn off the lights"): that command would run through Home Assistant's own command handling and its exposure list.
 
 Timer helpers (`timer.*` entities) are separate from these voice timers. Put one in a control list and the voice can start it (optionally with a new duration), pause, cancel or finish it; in a read list it only tells how much time is left. Automations that react to the helper still run when it finishes, so add only timer helpers that are fine for that room.
 
