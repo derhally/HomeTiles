@@ -36,7 +36,7 @@ Open **Settings → Devices & services → HomeTiles Bridge**, select **Configur
 - Controlled devices can be read as well.
 - Areas and labels leave out hidden, configuration and diagnostic entities (for example *Factory reset* buttons or status LEDs). To use one of those, pick it as a single entity.
 - **Locks and alarm panels are only read**, never controlled by voice, even in a control list.
-- A control list can hold lights, switches, input booleans, fans, covers, valves, thermostats, media players, humidifiers, sirens, remotes, automations (turned on or off), scenes, scripts and buttons. Other entities in a control list (sensors, for example) are read.
+- A control list can hold lights, switches, input booleans, fans, covers, valves, thermostats, media players, humidifiers, sirens, remotes, automations (turned on or off), timer helpers (started, paused, cancelled or finished), scenes, scripts and buttons. Other entities in a control list (sensors, for example) are read.
 - A **script** runs all of its actions when the voice starts it. Add only scripts that are fine for that room.
 - Keep the lists short. A small model works better with a dozen devices than with a whole area of 200 entities.
 
@@ -81,6 +81,8 @@ Say to the display:
 ## Timers
 
 Timers keep working and show on the display that started them. A timer cannot carry a command to run when it ends ("in ten minutes, turn off the lights"): that command would run through Home Assistant's own command handling and its exposure list.
+
+Timer helpers (`timer.*` entities) are separate from these voice timers. Put one in a control list and the voice can start it (optionally with a new duration), pause, cancel or finish it; in a read list it only tells how much time is left. Automations that react to the helper still run when it finishes, so add only timer helpers that are fine for that room.
 
 ## What Is and Is Not Protected { data-toc-label="Limits" }
 
