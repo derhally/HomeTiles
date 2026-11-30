@@ -4,9 +4,6 @@ Home Assistant gives every voice device the same reach: one list of entities **e
 
 The HomeTiles Bridge can give each display its own reach instead. You choose per display which devices its voice assistant may **control** and which it may only **read**. Everything else in the home stays off limits for that display.
 
-!!! warning "Preview"
-    Voice access is a preview on a test branch of the Bridge and not in a release yet.
-
 ## How It Works { data-toc-label="How it works" }
 
 The Bridge adds an LLM API called **HomeTiles room control**. An LLM conversation agent (Ollama, OpenAI, Anthropic, Google Gemini, ...) uses it instead of Home Assistant's own **Assist** API:
@@ -19,7 +16,7 @@ The LLM decides what you meant, but it cannot act on anything by itself: every a
 
 ## Requirements
 
-- HomeTiles Bridge with voice access (see the warning above) and a paired display with [Assist](device-ui.md).
+- A HomeTiles Bridge version with voice access and a paired display with [Assist](device-ui.md).
 - A conversation agent integration that offers **Control Home Assistant** (LLM APIs), for example [Ollama](https://www.home-assistant.io/integrations/ollama/), OpenAI, Anthropic or Google Gemini. Use a model that supports tool calls (for Ollama, for example `qwen3:8b` or `llama3.1`).
 
 ## Set It Up { data-toc-label="Setup" }
@@ -39,7 +36,7 @@ Open **Settings → Devices & services → HomeTiles Bridge**, select **Configur
 - Controlled devices can be read as well.
 - Areas and labels leave out hidden, configuration and diagnostic entities (for example *Factory reset* buttons or status LEDs). To use one of those, pick it as a single entity.
 - **Locks and alarm panels are only read**, never controlled by voice, even in a control list.
-- A control list can hold lights, switches, input booleans, fans, covers, valves, thermostats, media players, humidifiers, sirens, remotes, automations (turned on or off), scenes, scripts and buttons. Other entities in a control list (sensors, for example) are read.
+- A control list can hold lights, switches, input booleans, fans, covers, valves, thermostats, media players, humidifiers, sirens, remotes, automations (turned on or off), timer helpers (started, paused, cancelled or finished), scenes, scripts and buttons. Other entities in a control list (sensors, for example) are read.
 - A **script** runs all of its actions when the voice starts it. Add only scripts that are fine for that room.
 - Keep the lists short. A small model works better with a dozen devices than with a whole area of 200 entities.
 
@@ -84,6 +81,8 @@ Say to the display:
 ## Timers
 
 Timers keep working and show on the display that started them. A display can only see, pause, change or cancel its own timers, not those of another room. A timer cannot carry a command to run when it ends ("in ten minutes, turn off the lights"): that command would run through Home Assistant's own command handling and its exposure list.
+
+Timer helpers (`timer.*` entities) are separate from these voice timers. Put one in a control list and the voice can start it (optionally with a new duration), pause, cancel or finish it; in a read list it only tells how much time is left. Automations that react to the helper still run when it finishes, so add only timer helpers that are fine for that room.
 
 ## What Is and Is Not Protected { data-toc-label="Limits" }
 
