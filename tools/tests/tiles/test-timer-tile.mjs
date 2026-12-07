@@ -93,7 +93,7 @@ assert.deepEqual(fields.slice(11), ['timer_tap_start', 'timer_of', 'timer_unname
 const i18n = read('src/core/i18n/i18n.cpp');
 const tables = new Map([...i18n.matchAll(/static const Strings kStrings(\w+) = \{\n((?:\s+".*",\n){16})/g)]
   .map(([, lang, block]) => [lang, [...block.matchAll(/^\s+"(.*)",$/gm)].map((m) => JSON.parse(`"${m[1]}"`))]));
-assert.deepEqual([...tables.keys()].sort(), ['Cs', 'De', 'En', 'Es', 'Fr', 'Pl', 'Ru', 'Sk']);
+assert.deepEqual([...tables.keys()].sort(), ['Cs', 'De', 'En', 'Es', 'Fr', 'It', 'Pl', 'Ru', 'Sk']);
 const ICONS = new Set(read('src/tiles/icons/mdi_icons.cpp').match(/\{"[a-z0-9-]+", 0x/g).map((m) => m.slice(2, -5)));
 for (const [lang, values] of tables) {
   const [tap, of, unnamed, words, note] = values.slice(11);
