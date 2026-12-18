@@ -17,7 +17,7 @@ const sketch = read('HomeTiles.ino');
 const fields = ['assist_screen_listening', 'assist_thinking', 'assist_answering'];
 const styleFields = ['settings_assist', 'settings_assist_style', 'assist_style_atom', 'assist_style_reactor',
   'assist_style_dot_halo', 'assist_style_voice_pills', 'assist_style_sentinel', 'assist_style_phosphor',
-  'assist_style_light_disc', 'assist_style_lens', 'assist_style_iris', 'settings_assist_preview'];
+  'assist_style_light_disc', 'assist_style_lens', 'assist_style_iris', 'assist_style_card', 'settings_assist_preview'];
 const struct = header.slice(header.indexOf('struct Strings {'), header.indexOf('\n};', header.indexOf('struct Strings {')));
 const schema = [...struct.replace(/\/\/[^\n]*/g, '').matchAll(/const char\*\s+(\w+);/g)].map(m => m[1]);
 for (const group of [fields, styleFields]) {
@@ -58,10 +58,10 @@ assert.match(page, /settings_parts::row\(assist, "animation-play-outline", s\.se
 assert.match(page, /void on_preview_clicked\(lv_event_t\*\) \{ settings_model::assist_preview\(\); \}/);
 
 // Styles: stored by number (append only), nine of them, one module each.
-assert.match(speakerHeader, /enum class AssistScreenStyle : uint8_t \{\s*Atom = 0,\s*Reactor = 1,\s*DotHalo = 2,\s*VoicePills = 3,\s*Sentinel = 4,\s*Phosphor = 5,\s*LightDisc = 6,\s*Lens = 7,\s*Iris = 8\s*\};/);
-assert.match(speakerHeader, /kAssistScreenStyleCount = 9;/);
+assert.match(speakerHeader, /enum class AssistScreenStyle : uint8_t \{\s*Atom = 0,\s*Reactor = 1,\s*DotHalo = 2,\s*VoicePills = 3,\s*Sentinel = 4,\s*Phosphor = 5,\s*LightDisc = 6,\s*Lens = 7,\s*Iris = 8,\s*(?:\/\/[^\n]*\n\s*)*Card = 9\s*\};/);
+assert.match(speakerHeader, /kAssistScreenStyleCount = 10;/);
 const contract = read('src/audio/assist_contract.h');
-assert.match(contract, /"atom",\s*"reactor",\s*"dot_halo",\s*"voice_pills",\s*"sentinel",\s*"phosphor",\s*"light_disc",\s*"lens",\s*"iris"/);
+assert.match(contract, /"atom",\s*"reactor",\s*"dot_halo",\s*"voice_pills",\s*"sentinel",\s*"phosphor",\s*"light_disc",\s*"lens",\s*"iris",\s*"card"/);
 assert.match(speaker, /g_screen_style\.store\(style < kAssistScreenStyleCount \? style : 0\);/);
 assert.match(speaker, /prefs\.putUChar\(kPrefsScreenStyleKey, g_screen_style\.load\(\)\);/);
 // Every style is a screen file only: no C++ style left.
@@ -133,3 +133,14 @@ const frame = overlay.slice(overlay.indexOf('void onFrame('), overlay.indexOf('v
 assert.doesNotMatch(frame, /lv_obj_create|lv_.*_create\(|malloc|new /);
 assert.doesNotMatch(overlay, /lv_obj_set_style_opa\(|LV_BLEND_MODE_ADDITIVE/);
 console.log('Assist overlay checks passed.');
+
+// Upstream's Assist card is one more Assist look (Card): only one of the two
+// shows, the card while it is chosen, the screen otherwise.
+const overlaySource = readFileSync(resolve(root, 'src/ui/assist/assist_overlay.cpp'), 'utf8');
+const cardSource = readFileSync(resolve(root, 'src/ui/assist/assist_card.cpp'), 'utf8');
+assert.match(overlaySource, /bool cardChosen\(\) \{\s*return !assist_screen_store::chosen\(\) && speaker::assistScreenStyle\(\) == AssistScreenStyle::Card;/);
+assert.match(overlaySource, /offerStyles\(\);\s*if \(cardChosen\(\)\) \{/, 'the screen stays hidden while the card is chosen');
+assert.match(overlaySource, /bool serviceSleep\(\) \{\s*if \(!speaker::supported\(\) \|\| cardChosen\(\)/);
+assert.match(overlaySource, /style == AssistScreenStyle::Card \? AssistScreenStyle::Atom : style/, 'Card never loads a screen file');
+assert.match(cardSource, /void service\(\) \{\s*const bool capturing = speaker::assistCapturing\(\);[\s\S]*?if \(!assist_overlay::cardChosen\(\)\) \{\s*if \(g_phase != Phase::Hidden\) hide\(\);\s*g_was_capturing = capturing;\s*return;/);
+assert.match(cardSource, /bool serviceSleep\(\) \{[^}]*if \(!assist_overlay::cardChosen\(\)\) return false;/);

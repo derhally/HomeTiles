@@ -30,7 +30,13 @@ void service();
 bool serviceSleep();
 
 // Settings: plays listening, thinking and answering once with the stored
-// style and a simulated voice, then hides. Ignored during a conversation.
+// style and a simulated voice, then hides. Ignored during a conversation
+// and while the card is chosen.
 void preview();
+
+// The chosen Assist look is upstream's Assist card (assist_card.h,
+// AssistScreenStyle::Card, no screen file from Home Assistant chosen): the
+// card shows and this screen stays hidden. Any other choice hides the card.
+bool cardChosen();
 
 }  // namespace assist_overlay

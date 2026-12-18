@@ -13,6 +13,7 @@
 #include "src/devices/device.h"
 #include "src/fonts/ui_fonts.h"
 #include "src/ui/assist/assist_screen.h"
+#include "src/ui/assist/assist_screen_store.h"
 #include "src/ui/assist/assist_style_catalog.h"
 #include "src/ui/assist/assist_timing.h"
 
@@ -21,7 +22,6 @@
 #include <esp_heap_caps.h>
 
 #include "src/ui/assist/assist_screen_files.h"
-#include "src/ui/assist/assist_screen_store.h"
 
 // The fonts every panel carries; the engine refuses other sizes.
 const lv_font_t* assist_screen_font(int px) {
@@ -516,6 +516,15 @@ void offerStyles() {
 void service() {
   if (!speaker::supported()) return;
   offerStyles();
+  if (cardChosen()) {
+    // The card shows instead (assist_card.h).
+    g_preview = false;
+    if (g_shown_phase != AssistUiPhase::Idle) {
+      g_shown_phase = AssistUiPhase::Idle;
+      hide();
+    }
+    return;
+  }
   AssistUiPhase phase = speaker::assistUiPhase();
   // A real conversation always wins over a preview.
   if (phase != AssistUiPhase::Idle) g_preview = false;
@@ -533,7 +542,11 @@ void service() {
     }
     return;
   }
-  if (g_shown_phase == AssistUiPhase::Idle) show(phase, speaker::assistScreenStyle());
+  if (g_shown_phase == AssistUiPhase::Idle) {
+    // Card chosen with a screen file that failed: the first built-in screen.
+    const AssistScreenStyle style = speaker::assistScreenStyle();
+    show(phase, style == AssistScreenStyle::Card ? AssistScreenStyle::Atom : style);
+  }
   // A screen loaded meanwhile (navigation, a popup's close) hides too.
   coverScreen();
   if (phase != g_shown_phase) {
@@ -554,14 +567,14 @@ void service() {
 }
 
 bool serviceSleep() {
-  if (!speaker::supported() || speaker::assistUiPhase() == AssistUiPhase::Idle) return false;
+  if (!speaker::supported() || cardChosen() || speaker::assistUiPhase() == AssistUiPhase::Idle) return false;
   g_woke_display = true;
   powerManager.wakeFromDisplaySleep("assist");
   return true;
 }
 
 void preview() {
-  if (!speaker::supported() || speaker::assistUiPhase() != AssistUiPhase::Idle) return;
+  if (!speaker::supported() || cardChosen() || speaker::assistUiPhase() != AssistUiPhase::Idle) return;
   // Restart with the stored style, also when a preview is already running.
   if (g_shown_phase != AssistUiPhase::Idle) {
     g_shown_phase = AssistUiPhase::Idle;
@@ -570,6 +583,10 @@ void preview() {
   g_preview = true;
   g_preview_ms = millis();
   g_sim_next_ms = g_preview_ms;
+}
+
+bool cardChosen() {
+  return !assist_screen_store::chosen() && speaker::assistScreenStyle() == AssistScreenStyle::Card;
 }
 
 }  // namespace assist_overlay

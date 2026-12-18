@@ -44,6 +44,7 @@ inline constexpr uint8_t kNeeds[] = {
     kTearFreeUi,   // light_disc: its trails move about 8 px per frame
     0,             // lens
     0,             // iris
+    0,             // card: upstream's Assist card (assist_card.h), no screen
 };
 inline constexpr uint8_t kStyleCount = sizeof(kNeeds) / sizeof(kNeeds[0]);
 static_assert(kStyleCount <= 32, "style masks are 32-bit");

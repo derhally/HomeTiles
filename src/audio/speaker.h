@@ -134,9 +134,11 @@ enum class AssistScreenStyle : uint8_t {
   Phosphor = 5,
   LightDisc = 6,
   Lens = 7,
-  Iris = 8
+  Iris = 8,
+  // Upstream's Assist card (assist_card.h) instead of a full screen.
+  Card = 9
 };
-constexpr uint8_t kAssistScreenStyleCount = 9;
+constexpr uint8_t kAssistScreenStyleCount = 10;
 // The shown style: the stored one when this panel offers it, else the first
 // offered (assist_style_catalog.h). Any task.
 AssistScreenStyle assistScreenStyle();
