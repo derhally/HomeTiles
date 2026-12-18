@@ -44,7 +44,7 @@ for (const f of ['screen', 'phase', 'frames', 'draw', 'copy', 'pixels', 'engine'
 assert.match(html, /<tr><td colspan="9">\)html";\s*html \+= tr\.assist_timing_empty;/);
 assert.match(html, /html \+= tr\.assist_timing_band;\s*html \+= R"html\(: <span id="assist_timing_band"><\/span>/);
 const scripts = read('src/web/server/render/web_admin_scripts.cpp');
-for (const [key, field] of [['assistTimingEmpty', 'assist_timing_empty'], ['assistListening', 'assist_listening'],
+for (const [key, field] of [['assistTimingEmpty', 'assist_timing_empty'], ['assistListening', 'assist_screen_listening'],
   ['assistThinking', 'assist_thinking'], ['assistAnswering', 'assist_answering']]) {
   assert.ok(scripts.includes(`appendJsEntry("${key}", tr.${field});`), `${key} exported to the page`);
 }
