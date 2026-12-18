@@ -222,6 +222,14 @@ Every panel with Assist compiles the engine, the nine styles' built-in
 files (26 KB, `assist_screen_files.h`) and the overlay path; the C++ code of
 the nine styles is gone.
 
+Upstream's Assist card (v0.9.11, `assist_card.h`) is the tenth choice,
+`AssistScreenStyle::Card` ("card"): `assist_overlay::cardChosen()` is true
+when it is the stored style and no screen file from Home Assistant is
+chosen. Then the overlay stays hidden and the card follows the recording;
+any other choice keeps the card hidden. Preview does nothing for Card.
+A switch during a conversation takes effect with the next one: the
+screen hides at once, the card waits for a new recording.
+
 - Each time the Assist screen opens, the overlay loads, in this order: the
   screen chosen in Home Assistant, `/assist/<id>.json` for the picked style on
   the microSD card (upload it with the Web Admin file manager) or in the

@@ -521,6 +521,8 @@ const char* assist_style_name(uint8_t index) {
       return s.assist_style_lens;
     case speaker::AssistScreenStyle::Iris:
       return s.assist_style_iris;
+    case speaker::AssistScreenStyle::Card:
+      return s.assist_style_card;
   }
   return "";
 }

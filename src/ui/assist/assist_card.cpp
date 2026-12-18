@@ -14,6 +14,7 @@
 #include "src/tiles/config/grid_layout.h"
 #include "src/tiles/icons/mdi_icons.h"
 #include "src/tiles/runtime/tile_renderer_shared.h"
+#include "src/ui/assist/assist_overlay.h"
 #include "src/ui/assist/assist_view_contract.h"
 #include "src/ui/popups/popup_layout.h"
 #include "src/ui/shared/ui_surface_style.h"
@@ -381,6 +382,13 @@ bool handleCommandPayload(const uint8_t* payload, size_t length) {
 
 void service() {
   const bool capturing = speaker::assistCapturing();
+  // Fork: the card shows only when it is the chosen Assist look; the other
+  // choices are the full Assist screens (assist_overlay.h).
+  if (!assist_overlay::cardChosen()) {
+    if (g_phase != Phase::Hidden) hide();
+    g_was_capturing = capturing;
+    return;
+  }
   const uint32_t now = millis();
   if (capturing && !g_was_capturing) {
     g_said[0] = '\0';
@@ -420,6 +428,8 @@ void service() {
 }
 
 bool serviceSleep() {
+  // Fork: only when the card is the chosen Assist look (assist_overlay.h).
+  if (!assist_overlay::cardChosen()) return false;
   // A wake word heard while the display sleeps: the awake loop shows the card.
   if (!speaker::assistCapturing() || g_was_capturing) return false;
   powerManager.wakeFromDisplaySleep("assist");

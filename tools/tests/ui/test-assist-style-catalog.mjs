@@ -70,19 +70,19 @@ static std::string ids(uint32_t mask) {
 int main() {
   static_assert(c::kStyleCount == assist_contract::kScreenStyleCount, "one catalog line per style id");
   // 7B landscape: every style.
-  assert(ids(offered(1024, 600, true)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,light_disc,lens,iris");
+  assert(ids(offered(1024, 600, true)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,light_disc,lens,iris,card");
   // Landscape without the tear-free path (8-inch, 10.1, 4.3, Tab5 and V2 landscape): no Light Disc.
-  assert(ids(offered(1280, 800, false)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,lens,iris");
-  assert(ids(offered(800, 480, false)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,lens,iris");
+  assert(ids(offered(1280, 800, false)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,lens,iris,card");
+  assert(ids(offered(800, 480, false)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,lens,iris,card");
   // Square (4B) and upright screens: no Light Disc (Sentinel and Phosphor
   // have square and tall layouts in their files).
-  assert(ids(offered(720, 720, false)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,lens,iris");
-  assert(ids(offered(480, 800, false)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,lens,iris");
-  assert(ids(offered(720, 1280, false)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,lens,iris");
+  assert(ids(offered(720, 720, false)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,lens,iris,card");
+  assert(ids(offered(480, 800, false)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,lens,iris,card");
+  assert(ids(offered(720, 1280, false)) == "atom,reactor,dot_halo,voice_pills,sentinel,phosphor,lens,iris,card");
   // A board can take styles off; Atom stays.
-  assert(c::available(c::features(1024, 600, true), 0x1FFu) == 1u);
+  assert(c::available(c::features(1024, 600, true), 0x3FFu) == 1u);
   assert(ids(c::available(c::features(1024, 600, true), 1u << 5)) ==
-         "atom,reactor,dot_halo,voice_pills,sentinel,light_disc,lens,iris");
+         "atom,reactor,dot_halo,voice_pills,sentinel,light_disc,lens,iris,card");
 
   // A stored style the panel does not offer shows as the first offered one.
   const uint32_t square = offered(720, 720, false);
@@ -91,7 +91,7 @@ int main() {
   assert(c::effective(7, square) == 7);
   assert(c::effective(200, square) == 0);
   // Settings positions: lens is the seventh offered on a square screen.
-  assert(c::count(square) == 8);
+  assert(c::count(square) == 9);
   assert(c::styleAt(6, square) == 7 && c::positionOf(7, square) == 6);
   for (uint8_t p = 0; p < c::count(square); ++p) assert(c::positionOf(c::styleAt(p, square), square) == p);
 
@@ -102,23 +102,23 @@ int main() {
   fields.available_screen_styles = square;
   char json[512];
   assert(assist_contract::buildStatusJson(json, sizeof(json), fields) > 0);
-  assert(strstr(json, "\"screen_style\":\"lens\",\"screen_styles\":[\"atom\",\"reactor\",\"dot_halo\",\"voice_pills\",\"sentinel\",\"phosphor\",\"lens\",\"iris\"]"));
+  assert(strstr(json, "\"screen_style\":\"lens\",\"screen_styles\":[\"atom\",\"reactor\",\"dot_halo\",\"voice_pills\",\"sentinel\",\"phosphor\",\"lens\",\"iris\",\"card\"]"));
   // A chosen screen file is the style and an option even before the Bridge
   // offers it (its catalog arrives after the status at boot), and listed once.
   fields.chosen_file = "robot";
   assert(assist_contract::buildStatusJson(json, sizeof(json), fields) > 0);
   assert(strstr(json, "\"screen_style\":\"robot\",\"screen_styles\":[\"atom\""));
-  assert(strstr(json, "\"lens\",\"iris\",\"robot\"]"));
+  assert(strstr(json, "\"lens\",\"iris\",\"card\",\"robot\"]"));
   const char* offered_files[] = {"robot", "retro_robot"};
   fields.file_styles = offered_files;
   fields.file_style_count = 2;
   assert(assist_contract::buildStatusJson(json, sizeof(json), fields) > 0);
-  assert(strstr(json, "\"iris\",\"robot\",\"retro_robot\"]"));
+  assert(strstr(json, "\"iris\",\"card\",\"robot\",\"retro_robot\"]"));
   // Every style by default (older callers).
   assist_contract::StatusFields all;
   all.screen_style_state = true;
   assert(assist_contract::buildStatusJson(json, sizeof(json), all) > 0);
-  assert(strstr(json, "\"light_disc\",\"lens\",\"iris\"]"));
+  assert(strstr(json, "\"light_disc\",\"lens\",\"iris\",\"card\"]"));
   std::puts("assist style catalog ok");
   return 0;
 }

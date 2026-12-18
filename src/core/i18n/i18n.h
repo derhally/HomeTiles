@@ -182,6 +182,9 @@ struct Strings {
   const char* assist_style_light_disc;
   const char* assist_style_lens;
   const char* assist_style_iris;
+  // The Assist group's last choice: upstream's Assist card (assist_card.h)
+  // instead of a full screen.
+  const char* assist_style_card;
   const char* settings_assist_preview;
   // Settings > WiFi row under the connected network: the station MAC address
   // (as the router lists it).
