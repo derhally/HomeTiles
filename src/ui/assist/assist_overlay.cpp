@@ -270,7 +270,7 @@ const char* phaseText(AssistUiPhase phase) {
     case AssistUiPhase::Listening:
     case AssistUiPhase::Idle: break;
   }
-  return tr().assist_listening;
+  return tr().assist_screen_listening;
 }
 
 AssistUiPhase previewPhase() {
