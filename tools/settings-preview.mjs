@@ -322,13 +322,13 @@ void microphone_selected(bool) {}
 MicGain mic_gain() { return MicGain{10, 14}; }
 unsigned mic_gain_tenths_db(int step) { return step <= 10 ? step * 30 : 330 + (step - 11) * 15; }
 void mic_gain_changed(int, bool) {}
-uint8_t assist_style_count() { return 9; }
+uint8_t assist_style_count() { return 10; }
 const char* assist_style_name(uint8_t index) {
   const char* const kNames[] = {text().assist_style_atom, text().assist_style_reactor, text().assist_style_dot_halo,
                                 text().assist_style_voice_pills, text().assist_style_sentinel,
                                 text().assist_style_phosphor, text().assist_style_light_disc,
-                                text().assist_style_lens, text().assist_style_iris};
-  return kNames[index < 9 ? index : 0];
+                                text().assist_style_lens, text().assist_style_iris, text().assist_style_card};
+  return kNames[index < 10 ? index : 0];
 }
 uint8_t assist_style() { return 0; }
 void assist_style_selected(uint8_t) {}

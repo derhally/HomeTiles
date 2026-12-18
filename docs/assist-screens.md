@@ -9,6 +9,8 @@ The animated screen HomeTiles shows while Assist listens, thinks and answers can
 
 All nine styles in **Settings → Assist** are screen files built into the firmware: Atom, Reactor, Dot Halo, Voice Pills, Sentinel, Phosphor, Light Disc, Lens and Iris.
 
+The last choice, **Card**, shows the Assist card of HomeTiles v0.9.11 instead of a full screen: a card in the middle with the voice bars, what Assist heard and its answer.
+
 <figure class="ht-screenshot">
 <img src="../images/assist-screens-styles.png" alt="The nine Assist screen styles while thinking: Atom, Reactor, Dot Halo, Voice Pills, Sentinel, Phosphor, Light Disc, Lens and Iris" width="1220" height="725" loading="lazy">
 <figcaption>The nine styles drawn from their files (thinking)</figcaption>
