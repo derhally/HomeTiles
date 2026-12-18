@@ -11,16 +11,30 @@
 # 7B for 720 KB more flash (docs-dev/assist-screens.md); it is not the
 # default and the Tab5 has no room for it. Use its own --build-path.
 #
-# Requires arduino-cli with esp32:esp32@3.3.7 and the libraries pinned in
-# sketch.yaml installed in ~/.arduino15 and ~/Arduino/libraries (see the
-# "Install ESP32 core and Arduino libraries" CI step).
+# Requires arduino-cli with arduino-esp32 4.0.0 (ESP-IDF 6.1) in its own data
+# folder, like tools/build-firmware-local.ps1, so the 3.3.7 installation in
+# ~/.arduino15 stays untouched for older branches. Install it once:
+#   export ARDUINO_DIRECTORIES_DATA=~/Arduino/esp32-core-4.0.0
+#   export ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+#   arduino-cli core update-index && arduino-cli core install esp32:esp32@4.0.0
+# The other libraries pinned in sketch.yaml come from ~/Arduino/libraries;
+# LVGL 9.6.0 too. M5GFX 0.2.27 and M5Unified 0.2.20 live in
+# ~/Arduino/m5gfx-0.2.27/M5GFX and ~/Arduino/m5unified-0.2.20/M5Unified
+# (`arduino-cli lib download`, unzipped and renamed to the library name).
 set -euo pipefail
 
-core_version="3.3.7"
+core_version="4.0.0"
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 arduino_cli="${ARDUINO_CLI:-$(command -v arduino-cli || echo "$HOME/.local/bin/arduino-cli")}"
-arduino_esp32="$HOME/.arduino15/packages/esp32"
+arduino_data="${HOMETILES_ARDUINO_DATA:-$HOME/Arduino/esp32-core-$core_version}"
+export ARDUINO_DIRECTORIES_DATA="$arduino_data"
+arduino_esp32="$arduino_data/packages/esp32"
 libraries="$HOME/Arduino/libraries"
+m5gfx_library="$HOME/Arduino/m5gfx-0.2.27/M5GFX"
+m5unified_library="$HOME/Arduino/m5unified-0.2.20/M5Unified"
+# GFX Library for Arduino 1.6.5 needs upstream's ESP-IDF 6 changes; the build
+# uses a copy made from the sketchbook one (tools/arduino-gfx-1.6.5-idf6).
+gfx_library="$HOME/Arduino/gfx-1.6.5-idf6/GFX_Library_for_Arduino"
 
 profile=""
 output_dir=""
@@ -48,6 +62,12 @@ done
 [ -x "$arduino_cli" ] || { echo "Arduino CLI was not found: $arduino_cli" >&2; exit 1; }
 grep -qx "version=9.6.0" "$libraries/lvgl/library.properties" ||
   { echo "LVGL 9.6.0 was not found in $libraries/lvgl" >&2; exit 1; }
+[ -f "$arduino_esp32/hardware/esp32/$core_version/platform.txt" ] ||
+  { echo "arduino-esp32 $core_version was not found in $arduino_data (see the install note above)." >&2; exit 1; }
+for pinned in "$m5gfx_library:0.2.27" "$m5unified_library:0.2.20"; do
+  grep -qx "version=${pinned##*:}" "${pinned%:*}/library.properties" 2>/dev/null ||
+    { echo "$(basename "${pinned%:*}") ${pinned##*:} was not found: ${pinned%:*}" >&2; exit 1; }
+done
 
 # CI pins Node 24. Newer Node releases ship a zlib whose gzip output differs,
 # which makes the generated WebUI asset check fail. HOMETILES_NODE_DIR (default
@@ -83,6 +103,10 @@ elf_flags="$(field elfFlags)"
 
 node tools/generate-device-profiles.mjs --check
 node tools/generate-web-assets.mjs --check
+node tools/arduino-gfx-idf6.mjs --library "$gfx_library" --from "$libraries/GFX_Library_for_Arduino"
+# arduino-esp32 4.0.0 takes one interrupt per USB poll of an open serial
+# monitor; tools/arduino-core-hwcdc.mjs leaves a patched core untouched.
+node tools/arduino-core-hwcdc.mjs --core "$arduino_esp32/hardware/esp32/$core_version"
 if [ "$skip_tests" -eq 0 ]; then
   node tools/run-tests.mjs
 fi
@@ -92,7 +116,8 @@ if [ -z "$build_path" ]; then
   if [ ${#extra_defines[@]} -gt 0 ]; then
     suffix="-$(printf '%s\n' "${extra_defines[@]}" | sort | paste -sd, - | tr -d '\n' | sha256sum | cut -c1-8)"
   fi
-  build_path="$HOME/.cache/arduino/sketches/hometiles-lvgl96-$profile$suffix"
+  # Own caches for the 4.0 toolchain: the 3.3.7 ones stay warm.
+  build_path="$HOME/.cache/arduino/sketches/hometiles-idf6-$profile$suffix"
 fi
 mkdir -p "$build_path"
 echo "Build cache: $build_path"
@@ -131,34 +156,32 @@ patch_archive() {
   if [ "$changed" -eq 1 ]; then echo "Patched $archive"; else echo "Already patched: $archive"; fi
 }
 
-if [ "$chip_family" != "ESP32-S3" ]; then
+native_wifi=0
+[ "$chip_family" != "ESP32-S3" ] && [ "$chip_family" != "ESP32-S31" ] || native_wifi=1
+silicon_variant="$(field siliconVariant)"
+if [ "$native_wifi" -eq 0 ]; then
+  [ "$rx_variant" != "repo-short-tail" ] ||
+    { echo "The short-tail RX experiment is not available for arduino-esp32 $core_version." >&2; exit 1; }
   ar_bin="$(find "$arduino_esp32/tools" -type f -path '*/bin/riscv32-esp-elf-ar' -print -quit)"
   [ -x "$ar_bin" ] || { echo "riscv32-esp-elf-ar was not found" >&2; exit 1; }
-  tx_fix="$repo_root/tools/esp-hosted-3.3.7-tx-fix"
-  rx_fix="$repo_root/tools/esp-hosted-3.3.7-rx-fix"
-  cache_safe="$repo_root/tools/esp-idf-3.3.7-p4-cache-safe"
+  # ESP-Hosted 2.13.1 plus the HomeTiles RX and RPC rules:
+  # tools/esp-hosted-4.0.0-fixes/README.md.
+  hosted_fix="$repo_root/tools/esp-hosted-4.0.0-fixes"
+  # A running camera stream survives flash writes:
+  # tools/esp-idf-4.0.0-p4-camera-cache-safe/README.md.
+  camera_safe="$repo_root/tools/esp-idf-4.0.0-p4-camera-cache-safe"
   for variant in esp32p4-libs esp32p4_es-libs; do
     lib_dir="$arduino_esp32/tools/$variant/$core_version/lib"
-    objects=("$tx_fix/$variant"/*.obj)
-    for object in "$rx_fix/$variant"/*.obj; do
-      [ "$(basename "$object")" = "sdio_drv.c.obj" ] || objects+=("$object")
-    done
-    if [ "$rx_variant" = "repo-short-tail" ]; then
-      objects+=("$rx_fix/$variant/sdio_drv.c.obj")
-    else
-      objects+=("$rx_fix/baseline-a8204/$variant/sdio_drv.c.obj")
-    fi
+    objects=("$hosted_fix/$variant"/*.obj)
+    [ "${#objects[@]}" -eq 5 ] || { echo "Expected five ESP-Hosted objects in $hosted_fix/$variant" >&2; exit 1; }
     if [ "$variant" = "esp32p4_es-libs" ]; then
-      port_sdio_variant="baseline-a8204"
+      port_sdio_variant="stock"
       [ "$rx_variant" != "repo-guition-jc8012-rx-single-block" ] || port_sdio_variant="guition-jc8012-rx-single-block"
-      objects+=("$rx_fix/$port_sdio_variant/$variant/port_esp_hosted_host_sdio.c.obj")
+      objects+=("$hosted_fix/$port_sdio_variant/$variant/port_esp_hosted_host_sdio.c.obj")
     fi
     patch_archive "$lib_dir/libespressif__esp_hosted.a" "$ar_bin" "${objects[@]}"
-
-    # The panel keeps refreshing during flash writes (no blue flash):
-    # tools/esp-idf-3.3.7-p4-cache-safe/README.md.
-    for pair in esp_lcd_panel_dpi.c.obj:libesp_lcd.a dw_gdma.c.obj:libesp_hw_support.a esp_cam_ctlr_csi.c.obj:libesp_driver_cam.a; do
-      patch_archive "$lib_dir/${pair##*:}" "$ar_bin" "$cache_safe/$variant/${pair%%:*}"
+    for pair in dw_gdma.c.obj:libesp_driver_dma.a esp_cam_ctlr_csi.c.obj:libesp_driver_cam.a; do
+      patch_archive "$lib_dir/${pair##*:}" "$ar_bin" "$camera_safe/$variant/${pair%%:*}"
     done
   done
 fi
@@ -179,6 +202,34 @@ if [ "$(basename "$repo_root")" != "HomeTiles" ]; then
 fi
 
 common_flags="-DLV_CONF_INCLUDE_SIMPLE -I$sketch_dir -I$libraries"
+# arduino-esp32 4.0 no longer ships TensorFlow Lite Micro (the P4 wake word):
+# tools/esp-tflite-micro-4.0.0/README.md, one library per P4 silicon variant.
+extra_libs=""
+if [ "$chip_family" = "ESP32-P4" ]; then
+  tflm_root="$repo_root/tools/esp-tflite-micro-4.0.0"
+  tflm_variant="esp32p4"
+  [ "$silicon_variant" != "pre_v3" ] || tflm_variant="esp32p4_es"
+  [ -f "$tflm_root/lib/$tflm_variant/libhometiles_tflm.a" ] ||
+    { echo "TensorFlow Lite Micro library missing: $tflm_root/lib/$tflm_variant" >&2; exit 1; }
+  common_flags+=" -I$tflm_root/include"
+  extra_libs="-L$tflm_root/lib/$tflm_variant -lhometiles_tflm"
+fi
+if [ "$chip_family" = "ESP32-S3" ]; then
+  # LVGL's per-object draw code runs from internal RAM (tools/s3-lvgl-iram);
+  # the camera's JPEG decoder takes its memory from PSRAM first.
+  elf_flags="$elf_flags -Wl,-T,$repo_root/tools/s3-lvgl-iram/lvgl-iram.ld"
+  for jpeg_alloc in jpeg_calloc jpeg_calloc_inner jpeg_calloc_align jpeg_calloc_align_inner; do
+    elf_flags="$elf_flags -Wl,--wrap=$jpeg_alloc"
+  done
+elif [ "$native_wifi" -eq 0 ]; then
+  # Every ESP32-P4: the Wi-Fi start guard (issue #181) and LVGL's text and
+  # pixel fill code in internal RAM (tools/p4-lvgl-iram); revision 3 names
+  # its RAM region differently.
+  iram_script="lvgl-iram-rev3.ld"
+  [ "$silicon_variant" != "pre_v3" ] || iram_script="lvgl-iram.ld"
+  elf_flags="$elf_flags -Wl,--wrap=esp_netif_action_connected -Wl,-T,$repo_root/tools/p4-lvgl-iram/$iram_script"
+fi
+elf_flags="${elf_flags# }"
 extra_define_flags=""
 for d in "${extra_defines[@]}"; do
   [[ "$d" =~ ^[A-Za-z_][A-Za-z0-9_]*(=.*)?$ ]] || { echo "Invalid extra compiler define: $d" >&2; exit 1; }
@@ -199,7 +250,14 @@ build_args=(
   --build-property "compiler.cpp.extra_flags=$cpp_flags"
   --build-property "compiler.cpp.flags=$platform_cpp_flags -fno-exceptions"
   --build-property "compiler.c.elf.extra_flags=$elf_flags"
+  --build-property "build.extra_libs=$extra_libs"
+  --library "$libraries/lvgl"
+  --library "$m5gfx_library"
+  --library "$m5unified_library"
+  --library "$gfx_library"
 )
+# arduino-esp32 4.0.0 offers no flash size menu for the ESP32-S31.
+[ "$chip_family" != "ESP32-S31" ] || build_args+=(--build-property "build.flash_size=16MB")
 if [ -n "$optimize" ]; then
   [[ "$optimize" =~ ^-O[0-3sz]$ ]] || { echo "Invalid --optimize (use -O0..-O3, -Os, -Oz): $optimize" >&2; exit 1; }
   build_args+=(--build-property "compiler.optimization_flags=$optimize")
@@ -244,17 +302,28 @@ ota_slot_bytes=$((0x680000))
 [ "$firmware_bytes" -le "$ota_slot_bytes" ] ||
   { echo "Firmware is $firmware_bytes bytes, larger than the $ota_slot_bytes-byte OTA slot." >&2; exit 1; }
 
-if [ "$chip_family" != "ESP32-S3" ]; then
+if [ "$native_wifi" -eq 0 ]; then
   for fatal_assert in copy_buff pkt_rxbuff; do
     ! grep -a -q "$fatal_assert" "$firmware_bin" ||
       { echo "Stock ESP-Hosted assert '$fatal_assert' found in $firmware_bin" >&2; exit 1; }
   done
-  grep -a -F -q "HomeTiles RPC sync serialization active" "$firmware_bin" ||
-    { echo "ESP-Hosted RPC serialization marker missing" >&2; exit 1; }
-  grep -a -F -q "HomeTiles SDIO RX recovery active (a8204f9 raw PKT_LEN + pending drain)" "$firmware_bin" ||
-    { echo "ESP-Hosted SDIO RX recovery marker missing" >&2; exit 1; }
-  grep -a -F -q "on_full_trans_done not in IRAM" "$firmware_bin" ||
-    { echo "Cache-safe DW-GDMA marker missing" >&2; exit 1; }
+  for marker in \
+    "HomeTiles SDIO RX on ESP-Hosted 2.13.1 (raw PKT_LEN check and pending drain upstream)" \
+    "HomeTiles SDIO RX parks reads for the drain task and skips empty windows (ESP-Hosted 3.x)" \
+    "HomeTiles SDIO RX follows 4-byte frame padding (co-processor firmware 3.x)" \
+    "HomeTiles RPC %s: no answer from the co-processor, nothing copied" \
+    "HomeTiles RPC sync serialization active" \
+    "ESP-Hosted host %lu.%lu.%lu, C6 firmware"; do
+    grep -a -F -q "$marker" "$firmware_bin" || { echo "ESP-Hosted marker missing: $marker" >&2; exit 1; }
+  done
+  firmware_map="$output_dir/HomeTiles.ino.map"
+  ! grep -F -q "esp_cam_ctlr_csi.c.obj" "$firmware_map" ||
+    grep -a -F -q "on_trans_finished callback not in IRAM" "$firmware_bin" ||
+    { echo "Cache-safe P4 camera objects missing from $firmware_bin" >&2; exit 1; }
+  grep -F -q ".iram0.hometiles_lvgl" "$firmware_map" ||
+    { echo "LVGL RAM code section missing from $firmware_map" >&2; exit 1; }
+  grep -F -q "__wrap_esp_netif_action_connected" "$firmware_map" ||
+    { echo "Wi-Fi start guard wrapper missing from $firmware_map" >&2; exit 1; }
 fi
 
 echo "Firmware: $firmware_bin"
