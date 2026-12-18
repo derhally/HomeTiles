@@ -102,7 +102,7 @@ void appendAdminScripts(String& html) {
   appendJsEntry("screenshotSaved", tr.js_screenshot_saved);
   appendJsEntry("screenshotFailed", tr.js_screenshot_failed);
   appendJsEntry("assistTimingEmpty", tr.assist_timing_empty);
-  appendJsEntry("assistListening", tr.assist_listening);
+  appendJsEntry("assistListening", tr.assist_screen_listening);
   appendJsEntry("assistThinking", tr.assist_thinking);
   appendJsEntry("assistAnswering", tr.assist_answering);
   appendJsEntry("otaSelectFile", tr.js_ota_select_file);

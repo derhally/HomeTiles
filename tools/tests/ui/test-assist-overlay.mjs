@@ -14,7 +14,7 @@ const sketch = read('HomeTiles.ino');
 
 // The Assist screen strings and the Settings > Display & Sound Assist group's strings
 // are translated in every locale, read by their place in the schema.
-const fields = ['assist_listening', 'assist_thinking', 'assist_answering'];
+const fields = ['assist_screen_listening', 'assist_thinking', 'assist_answering'];
 const styleFields = ['settings_assist', 'settings_assist_style', 'assist_style_atom', 'assist_style_reactor',
   'assist_style_dot_halo', 'assist_style_voice_pills', 'assist_style_sentinel', 'assist_style_phosphor',
   'assist_style_light_disc', 'assist_style_lens', 'assist_style_iris', 'settings_assist_preview'];
@@ -92,7 +92,7 @@ assert.match(rebuild, /g_data = loadScreenFile\(style\);\s*if \(g_data\) \{[\s\S
 // Phase contract: any wake word or Assist start listens; a normal end of the
 // capture thinks; the answer clip answers; its end or a failure is idle.
 assert.match(speakerHeader, /enum class AssistUiPhase : uint8_t \{ Idle, Listening, Thinking, Answering \};/);
-assert.match(speaker, /setAssistPublic\(assist::PublicState::Wake, assist::ErrorCode::None\);\s*setUiPhase\(AssistUiPhase::Listening\);/);
+assert.match(speaker, /setAssistPublic\(assist::PublicState::Wake, assist::ErrorCode::None\);\n(?:\s*\/\/[^\n]*\n|\s*g_wake_words_heard\.fetch_add\(1\);\n)*\s*setUiPhase\(AssistUiPhase::Listening\);/);
 assert.match(speaker, /if \(!handoff\) \{\s*g_mic_level\.store\(0\);\s*setUiPhase\(AssistUiPhase::Listening\);/);
 assert.match(speaker, /answer_expected \? AssistUiPhase::Thinking : AssistUiPhase::Idle/);
 assert.match(speaker, /advanceUiPhase\(AssistUiPhase::Thinking, AssistUiPhase::Answering\);/);
@@ -100,7 +100,7 @@ assert.match(speaker, /advanceUiPhase\(AssistUiPhase::Answering, AssistUiPhase::
 assert.match(speaker, /ui_phase_age >= kAssistThinkingTimeoutMs/);
 // Every abandoned wake word handoff ends the listening screen.
 const handoff = speaker.slice(speaker.indexOf('bool handleWakeDetection('), speaker.indexOf('uint32_t wakeListen() {'));
-assert.equal((handoff.match(/advanceUiPhase\(AssistUiPhase::Listening, AssistUiPhase::Idle\);/g) || []).length, 3);
+assert.equal((handoff.match(/advanceUiPhase\(AssistUiPhase::Listening, AssistUiPhase::Idle\);/g) || []).length, 4);
 
 // Phase transitions in plain JS, mirroring advanceUiPhase's compare-exchange.
 const run = events => {
@@ -126,7 +126,7 @@ assert.equal(run(['wake', 'tap', 'handoff-start', 'stopped', 'play']), 'Idle', '
 assert.equal(run(['wake', 'tap', 'start']), 'Listening', 'a new conversation shows it again');
 
 // Loop wiring: the active loop services the screen, the sleep loop wakes for it.
-assert.match(sketch, /speaker::service\(\);\s*assist_overlay::service\(\);/);
+assert.match(sketch, /speaker::service\(\);\s*(?:audio_out::service\(\);\s*)?assist_overlay::service\(\);/);
 assert.match(sketch, /if \(assist_overlay::serviceSleep\(\)\) \{\s*was_asleep = false;\s*return;\s*\}/);
 // No per-frame allocation and no layer-forcing opacity on the animated parts.
 const frame = overlay.slice(overlay.indexOf('void onFrame('), overlay.indexOf('void onTap('));
