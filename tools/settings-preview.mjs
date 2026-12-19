@@ -333,6 +333,7 @@ const char* assist_style_name(uint8_t index) {
 uint8_t assist_style() { return 0; }
 void assist_style_selected(uint8_t) {}
 void assist_preview() {}
+bool assist_preview_available() { return true; }
 uint8_t theme_index() { return 0; }
 uint8_t theme_choice() { return static_cast<uint8_t>(g_vary.theme); }
 NightValues night_values() {

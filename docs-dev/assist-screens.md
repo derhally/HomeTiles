@@ -226,7 +226,9 @@ Upstream's Assist card (v0.9.11, `assist_card.h`) is the tenth choice,
 `AssistScreenStyle::Card` ("card"): `assist_overlay::cardChosen()` is true
 when it is the stored style and no screen file from Home Assistant is
 chosen. Then the overlay stays hidden and the card follows the recording;
-any other choice keeps the card hidden. Preview does nothing for Card.
+any other choice keeps the card hidden. The Preview row hides while Card
+is chosen (the card has no preview), and a new message waits while either
+the card or the screen shows.
 A switch during a conversation takes effect with the next one: the
 screen hides at once, the card waits for a new recording.
 
