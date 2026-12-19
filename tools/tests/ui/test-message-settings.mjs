@@ -99,7 +99,7 @@ for (const key of ['message', 'chime', 'open', 'close']) {
   assert.match(banner, /fade\(g_card, LV_OPA_TRANSP, kFadeOutMs, lv_anim_path_ease_in, card_gone\);/);
   // Never over the camera's full screen, a ringing timer or Assist; asleep
   // it waits for the wake.
-  assert.match(banner, /if \(powerManager\.isInSleep\(\) \|\| camera_popup_is_full_screen\(\)\) return;\n\s+if \(timer_ui::alert_showing\(\) \|\| assist_card::showing\(\)\) return;\n\s+g_wanted = false;/);
+  assert.match(banner, /if \(powerManager\.isInSleep\(\) \|\| camera_popup_is_full_screen\(\)\) return;\n\s+if \(timer_ui::alert_showing\(\) \|\| assist_card::showing\(\)(?: \|\| assist_overlay::showing\(\))?\) return;\n\s+g_wanted = false;/);
   assert.match(read('src/ui/timers/timer_ui.cpp'), /bool alert_showing\(\) \{ return g_alert\.backdrop && !lv_obj_has_flag\(g_alert\.backdrop, LV_OBJ_FLAG_HIDDEN\); \}/);
   assert.match(read('src/ui/assist/assist_card.cpp'), /bool showing\(\) \{ return g_phase != Phase::Hidden; \}/);
   // One message at the top carries no "1" (user 2026-12-16).

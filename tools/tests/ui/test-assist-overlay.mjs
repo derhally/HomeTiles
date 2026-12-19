@@ -144,3 +144,13 @@ assert.match(overlaySource, /bool serviceSleep\(\) \{\s*if \(!speaker::supported
 assert.match(overlaySource, /style == AssistScreenStyle::Card \? AssistScreenStyle::Atom : style/, 'Card never loads a screen file');
 assert.match(cardSource, /void service\(\) \{\s*const bool capturing = speaker::assistCapturing\(\);[\s\S]*?if \(!assist_overlay::cardChosen\(\)\) \{\s*if \(g_phase != Phase::Hidden\) hide\(\);\s*g_was_capturing = capturing;\s*return;/);
 assert.match(cardSource, /bool serviceSleep\(\) \{[^}]*if \(!assist_overlay::cardChosen\(\)\) return false;/);
+// Switching to the card mid-conversation forgets this screen's display wake.
+assert.match(overlaySource, /if \(cardChosen\(\)\) \{[\s\S]*?hide\(\);\s*\}[\s\S]*?g_woke_display = false;\s*return;\s*\}/);
+// A new message waits while the full-screen Assist screen shows, as it does for the card.
+assert.match(overlaySource, /bool showing\(\) \{ return g_shown_phase != AssistUiPhase::Idle; \}/);
+assert.match(read('src/ui/status/message_banner.cpp'),
+  /if \(timer_ui::alert_showing\(\) \|\| assist_card::showing\(\) \|\| assist_overlay::showing\(\)\) return;/);
+// The card has no preview: the Preview row hides while it is chosen.
+assert.match(settings, /bool assist_preview_available\(\) \{ return !assist_overlay::cardChosen\(\); \}/);
+assert.match(page, /g_preview_row = preview\.row;\s*show_preview_row\(\);/);
+assert.match(page, /settings_model::assist_style_selected\(index\);[\s\S]*?show_preview_row\(\);/);

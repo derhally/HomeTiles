@@ -523,6 +523,9 @@ void service() {
       g_shown_phase = AssistUiPhase::Idle;
       hide();
     }
+    // The card takes over the conversation and wakes the display itself;
+    // a wake this screen made must not end a later conversation in sleep.
+    g_woke_display = false;
     return;
   }
   AssistUiPhase phase = speaker::assistUiPhase();
@@ -588,5 +591,7 @@ void preview() {
 bool cardChosen() {
   return !assist_screen_store::chosen() && speaker::assistScreenStyle() == AssistScreenStyle::Card;
 }
+
+bool showing() { return g_shown_phase != AssistUiPhase::Idle; }
 
 }  // namespace assist_overlay

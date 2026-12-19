@@ -468,6 +468,8 @@ void assist_style_selected(uint8_t index) {
 
 void assist_preview() { assist_overlay::preview(); }
 
+bool assist_preview_available() { return !assist_overlay::cardChosen(); }
+
 }  // namespace settings_model
 
 // Timezone codes and display names come from the central i18n catalog

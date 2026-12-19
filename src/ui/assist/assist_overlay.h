@@ -5,7 +5,7 @@
 // Listening reacts to the live microphone level, Thinking runs while Home
 // Assistant works on the answer, and Answering follows the speaker level
 // while the answer plays. The look is the stored speaker::assistScreenStyle(),
-// drawn from its screen file (assist_screen.h; the nine built-in styles'
+// drawn from its screen file (assist_screen.h; the nine built-in screens'
 // files are compiled in, assist_screen_files.h).
 // When the conversation ends the screen hides and the panel shows what it
 // showed before; a display that the wake word woke goes back to sleep. A tap
@@ -38,5 +38,9 @@ void preview();
 // AssistScreenStyle::Card, no screen file from Home Assistant chosen): the
 // card shows and this screen stays hidden. Any other choice hides the card.
 bool cardChosen();
+
+// The screen shows (a conversation or a preview). Other cards that would
+// open over it, such as a new message, wait while it does.
+bool showing();
 
 }  // namespace assist_overlay
