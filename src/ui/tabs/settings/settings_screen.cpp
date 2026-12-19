@@ -388,6 +388,7 @@ lv_obj_t* g_mic_gain_value = nullptr;
 lv_obj_t* g_style_row = nullptr;
 lv_obj_t* g_style_value = nullptr;
 lv_obj_t* g_style_chevron = nullptr;
+lv_obj_t* g_preview_row = nullptr;
 
 void clear_display_refs() {
   if (g_style_row) settings_parts::close_options();
@@ -395,6 +396,7 @@ void clear_display_refs() {
   g_style_row = nullptr;
   g_style_value = nullptr;
   g_style_chevron = nullptr;
+  g_preview_row = nullptr;
   g_volume_value = nullptr;
   g_brightness_value = nullptr;
   g_sleep_value = nullptr;
@@ -516,6 +518,16 @@ void on_mic_gain(lv_obj_t*, int32_t value, bool final) {
   settings_model::mic_gain_changed(value, final);
 }
 
+// The Preview row only where the chosen look has a preview (not the card).
+void show_preview_row() {
+  if (!g_preview_row) return;
+  if (settings_model::assist_preview_available()) {
+    lv_obj_remove_flag(g_preview_row, LV_OBJ_FLAG_HIDDEN);
+  } else {
+    lv_obj_add_flag(g_preview_row, LV_OBJ_FLAG_HIDDEN);
+  }
+}
+
 // The Assist style list (the Localization rows' dropdown).
 const char* style_option_text(uint8_t, uint8_t index) { return settings_model::assist_style_name(index); }
 
@@ -523,6 +535,7 @@ void on_style_picked(uint8_t, uint8_t index) {
   if (index == settings_model::assist_style()) return;
   settings_model::assist_style_selected(index);
   if (g_style_value) lv_label_set_text(g_style_value, settings_model::assist_style_name(index));
+  show_preview_row();
 }
 
 void on_style_closed(uint8_t, const lv_point_t*) {
@@ -805,6 +818,8 @@ void build_display_page(lv_obj_t* page) {
     settings_parts::Row preview = settings_parts::row(assist, "animation-play-outline", s.settings_assist_preview);
     settings_parts::trailing_icon(preview.row, "play");
     settings_parts::make_tap(preview.row, palette.button, on_preview_clicked, nullptr);
+    g_preview_row = preview.row;
+    show_preview_row();
   }
 
   settings_parts::section(page, s.settings_screensaver, false);

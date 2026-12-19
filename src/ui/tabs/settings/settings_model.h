@@ -201,6 +201,8 @@ const char* assist_style_name(uint8_t index);
 uint8_t assist_style();
 void assist_style_selected(uint8_t index);
 void assist_preview();
+// False while the Assist card is the chosen look: it has no preview.
+bool assist_preview_available();
 
 // ---------- WiFi page ----------
 struct WifiNetwork {

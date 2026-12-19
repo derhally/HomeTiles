@@ -12,6 +12,7 @@
 #include "src/tiles/icons/mdi_icons.h"
 #include "src/tiles/runtime/tile_renderer_shared.h"
 #include "src/ui/assist/assist_card.h"
+#include "src/ui/assist/assist_overlay.h"
 #include "src/ui/popups/camera/camera_popup.h"
 #include "src/ui/popups/popup_layout.h"
 #include "src/ui/shared/ui_surface_style.h"
@@ -277,10 +278,10 @@ void service() {
     return;
   }
   // Asleep it waits for the wake (message_settings.h wake). Nothing stands
-  // over the camera's full screen, and a timer's alert and the Assist card
-  // are not covered.
+  // over the camera's full screen, and a timer's alert, the Assist card and
+  // the full-screen Assist screen are not covered.
   if (powerManager.isInSleep() || camera_popup_is_full_screen()) return;
-  if (timer_ui::alert_showing() || assist_card::showing()) return;
+  if (timer_ui::alert_showing() || assist_card::showing() || assist_overlay::showing()) return;
   g_wanted = false;
   card_build(static_cast<uint32_t>(card_s) * 1000U);
 }
