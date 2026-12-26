@@ -80,6 +80,7 @@ ${b4}
 struct Presenter {
   struct { int32_t panel_width = kW, panel_height = kH; const char* device_name = "t"; } config_;
   void* panel_ = this; void* refresh_done_ = this; uint16_t* framebuffers_[2] = {}; uint8_t active_index_ = 0;
+  bool ui_flip_ = false;  // the fork's tear-free UI (7B), off here
   bool ready_ = true, double_buffer_active_ = false, full_frames_ = false, hidden_ui_ = false, sliding_ = false, refresh_pending_ = false;
   struct { bool active = false, drawn = false; } card_; p4_dsi_slide_engine::Turn turn_;
   bool beginHiddenUi(); bool showHiddenUi(); p4_dsi_slide_engine::Surface slideSurface() const; bool slideReady(PageWay, p4_dsi_slide_engine::Turn) const;
