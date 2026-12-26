@@ -792,7 +792,7 @@ void build_display_page(lv_obj_t* page) {
                              nullptr);
       // The microphone's input gain (0 to 37.5 dB, stored, applied when the
       // input opens).
-      const settings_model::MicGain gain = settings_model::mic_gain();
+      const auto gain = settings_model::mic_gain();
       display_slider_row(audio, "microphone-settings", s.settings_mic_sensitivity, width, 0, gain.max, gain.step,
                          on_mic_gain, &g_mic_gain_value);
       set_gain_text(g_mic_gain_value, gain.step);
@@ -2019,6 +2019,15 @@ uint32_t page_key(Category category) {
           static_cast<int>(settings_model::theme_choice()), static_cast<int>(settings_model::page_slide_offered()),
           static_cast<int>(settings_model::page_slide_on())}) {
       mix(value);
+    }
+    // The fork's rows: the microphone's sensitivity and the Assist look (a
+    // screen file from Home Assistant can come, go or be renamed).
+    if (sound.speaker && sound.microphone) {
+      mix(settings_model::mic_gain().step);
+      mix(settings_model::assist_style());
+      mix(settings_model::assist_style_count());
+      mix(static_cast<int>(settings_model::assist_preview_available()));
+      mix_text(settings_model::assist_style_name(settings_model::assist_style()));
     }
     // One buffer for both texts.
     mix_text(settings_model::night_time_text(settings_model::NightTime::Start));
