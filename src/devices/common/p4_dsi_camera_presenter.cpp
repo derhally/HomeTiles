@@ -304,7 +304,9 @@ p4_dsi_slide_engine::Surface Presenter::slideSurface() const {
 bool Presenter::initSlides() { return ready_ && p4_dsi_slide_engine::init(slideSurface()); }
 
 bool Presenter::slideReady(PageWay way, p4_dsi_slide_engine::Turn turn) const {
-  return ready_ && !double_buffer_active_ && !full_frames_ && !hidden_ui_ && !sliding_ && p4_dsi_slide_engine::ready(way, turn);
+  // The tear-free UI path (7B landscape) holds the second framebuffer: no slide.
+  return ready_ && !ui_flip_ && !double_buffer_active_ && !full_frames_ && !hidden_ui_ && !sliding_ &&
+         p4_dsi_slide_engine::ready(way, turn);
 }
 
 bool Presenter::beginSlide(PageWay way, p4_dsi_slide_engine::Turn turn, int32_t head, int32_t strip, uint16_t background, uint16_t edge) {
@@ -324,7 +326,7 @@ bool Presenter::beginSlide(PageWay way, p4_dsi_slide_engine::Turn turn, int32_t 
 }
 
 bool Presenter::cardReady() const {
-  return ready_ && !double_buffer_active_ && !full_frames_ && !hidden_ui_ && !sliding_ && !upright_ &&
+  return ready_ && !ui_flip_ && !double_buffer_active_ && !full_frames_ && !hidden_ui_ && !sliding_ && !upright_ &&
          own_transform_ == Transform::Portrait90Or270 && p4_dsi_page_slide::cards_ready() && !p4_dsi_page_slide::active();
 }
 
@@ -463,6 +465,12 @@ void Presenter::prepare() {
   // A hidden frame, a page or a card under way needs that framebuffer; the
   // first picture then copies as before (begin()).
   if (!ready_ || double_buffer_active_ || full_frames_ || hidden_ui_ || sliding_) return;
+  // Tear-free path: the last UI frame is shown and its swap confirmed before
+  // the copy writes the other framebuffer (the full copy replaces syncHidden).
+  if (ui_flip_) {
+    commitUi();
+    finishUiSwap();
+  }
   finishPendingSwap();
   if (!startCopy(inactiveFramebuffer(), activeFramebuffer())) return;
   // From here on every UI write is marked and copied again with the picture.
@@ -1020,6 +1028,9 @@ bool Presenter::copyFullFrame(uint16_t* to, uint16_t* from) const {
 
 void Presenter::setUiFlip(bool enabled) {
   if (ui_flip_ == enabled) return;
+  // A slide or card holds the other framebuffer: it ends first, so the
+  // hidden frame below is shown and both buffers are known again.
+  endSlide(true);
   // A whole frame drawn out of sight (beginHiddenUi) is shown before the
   // tear-free path takes over the second framebuffer.
   if (enabled) showHiddenUi();
